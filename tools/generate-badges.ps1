@@ -4,16 +4,6 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $config = Get-Content (Join-Path $root 'badges.json') -Raw | ConvertFrom-Json
 
-$categoryNames = @{
-    gr = 'RESOLUTION'
-    gq = 'SOURCE'
-    ghdr = 'HDR'
-    gau = 'AUDIO'
-    gch = 'CHANNELS'
-    gco = 'CODEC'
-    ged = 'EDITION'
-}
-
 $categoryColors = @{
     gr = '#28C8F5'
     gq = '#F2A94A'
@@ -88,13 +78,14 @@ function New-RoundedPath($x, $y, $width, $height, $radius) {
 
 function New-Badge($item, $outputPath) {
     $height = 270
-    $fontSize = 86
+    $fontSize = 180
+    $textScale = 0.6
     $label = $labels[$item.id]
     $measureBitmap = [System.Drawing.Bitmap]::new(1, 1)
     $measureGraphics = [System.Drawing.Graphics]::FromImage($measureBitmap)
     $measureFont = [System.Drawing.Font]::new('Segoe UI', $fontSize, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
     $labelWidth = $measureGraphics.MeasureString($label, $measureFont).Width
-    $width = [Math]::Max(250, [int][Math]::Ceiling($labelWidth + 150))
+    $width = [Math]::Max(250, [int][Math]::Ceiling($labelWidth * $textScale + 90))
     $measureFont.Dispose()
     $measureGraphics.Dispose()
     $measureBitmap.Dispose()
@@ -122,29 +113,18 @@ function New-Badge($item, $outputPath) {
     $border = [System.Drawing.Pen]::new((Get-Color $accentHex 210), 2)
     $graphics.DrawPath($border, $path)
 
-    $bar = New-RoundedPath 28 54 7 162 3.5
-    $barBrush = [System.Drawing.SolidBrush]::new((Get-Color $accentHex))
-    $graphics.FillPath($barBrush, $bar)
-
-    $categoryFont = [System.Drawing.Font]::new('Segoe UI', 25, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
     $labelFont = [System.Drawing.Font]::new('Segoe UI', $fontSize, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
-    $categoryBrush = [System.Drawing.SolidBrush]::new((Get-Color $accentHex))
     $labelBrush = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(255, 245, 248, 252))
     $format = [System.Drawing.StringFormat]::new()
     $format.Alignment = [System.Drawing.StringAlignment]::Near
     $format.LineAlignment = [System.Drawing.StringAlignment]::Center
-    $textWidth = $width - 80
-    $graphics.DrawString($categoryNames[$item.groupId], $categoryFont, $categoryBrush, [System.Drawing.RectangleF]::new(60, 42, $textWidth, 38), $format)
-    $graphics.DrawString($label, $labelFont, $labelBrush, [System.Drawing.RectangleF]::new(60, 91, $textWidth, 120), $format)
+    $graphics.ScaleTransform($textScale, 1)
+    $graphics.DrawString($label, $labelFont, $labelBrush, [System.Drawing.RectangleF]::new(70, 20, ($width - 80) / $textScale, $height - 40), $format)
     $bitmap.Save($outputPath, [System.Drawing.Imaging.ImageFormat]::Png)
 
     $format.Dispose()
     $labelBrush.Dispose()
-    $categoryBrush.Dispose()
     $labelFont.Dispose()
-    $categoryFont.Dispose()
-    $barBrush.Dispose()
-    $bar.Dispose()
     $border.Dispose()
     $fill.Dispose()
     $path.Dispose()
