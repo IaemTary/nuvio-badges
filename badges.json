@@ -157,6 +157,19 @@
       "borderColor": "#00000000"
     },
     {
+      "groupId": "gq",
+      "id": "nuvio-hdtv",
+      "name": "HDTV",
+      "pattern": "(?i)\\bhdtv\\b",
+      "imageURL": "https://raw.githubusercontent.com/IaemTary/nuvio-badges/main/Source/hdtv.png",
+      "isEnabled": true,
+      "type": "filter",
+      "tagStyle": "bordered",
+      "tagColor": "#00000000",
+      "textColor": "#FF6B35",
+      "borderColor": "#00000000"
+    },
+    {
       "groupId": "ghdr",
       "id": "nuvio-dv",
       "name": "Dolby Vision",
@@ -313,6 +326,32 @@
       "borderColor": "#00000000"
     },
     {
+      "groupId": "gau",
+      "id": "nuvio-dts",
+      "name": "DTS",
+      "pattern": "(?i)\\bdts\\b(?![-_.: ]?(?:hd|x))",
+      "imageURL": "https://raw.githubusercontent.com/IaemTary/nuvio-badges/main/Audio/dts.png",
+      "isEnabled": true,
+      "type": "filter",
+      "tagStyle": "bordered",
+      "tagColor": "#00000000",
+      "textColor": "#00A88A",
+      "borderColor": "#00000000"
+    },
+    {
+      "groupId": "gau",
+      "id": "nuvio-flac",
+      "name": "FLAC",
+      "pattern": "(?i)\\bflac\\b",
+      "imageURL": "https://raw.githubusercontent.com/IaemTary/nuvio-badges/main/Audio/flac.png",
+      "isEnabled": true,
+      "type": "filter",
+      "tagStyle": "bordered",
+      "tagColor": "#00000000",
+      "textColor": "#00C78F",
+      "borderColor": "#00000000"
+    },
+    {
       "groupId": "gch",
       "id": "nuvio-ch_7_1",
       "name": "7.1 Channels",
@@ -349,6 +388,19 @@
       "tagStyle": "bordered",
       "tagColor": "#00000000",
       "textColor": "#009ABB",
+      "borderColor": "#00000000"
+    },
+    {
+      "groupId": "gch",
+      "id": "nuvio-ch_2_0",
+      "name": "2.0 Channels",
+      "pattern": "(?i)(?:^|[^0-9])2[. ]0(?:[^0-9]|$)",
+      "imageURL": "https://raw.githubusercontent.com/IaemTary/nuvio-badges/main/Channels/ch_2_0.png",
+      "isEnabled": true,
+      "type": "filter",
+      "tagStyle": "bordered",
+      "tagColor": "#00000000",
+      "textColor": "#0088AA",
       "borderColor": "#00000000"
     },
     {
