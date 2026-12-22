@@ -4,58 +4,15 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $config = Get-Content (Join-Path $root 'badges.json') -Raw | ConvertFrom-Json
 
-$categoryColors = @{
-    gr = '#28C8F5'
-    gq = '#F2A94A'
-    ghdr = '#A879F5'
-    gau = '#28D6AE'
-    gch = '#36B9E8'
-    gco = '#F06B83'
-    ged = '#A9B6D4'
-}
-
-$labels = @{
-    'nuvio-8k' = '8K UHD'
-    'nuvio-4k' = '4K UHD'
-    'nuvio-2k' = '2K QHD'
-    'nuvio-1080p' = '1080p FHD'
-    'nuvio-720p' = '720p HD'
-    'nuvio-480p' = '480p SD'
-    'nuvio-remux' = 'REMUX'
-    'nuvio-bluray' = 'BLURAY'
-    'nuvio-webdl' = 'WEB-DL'
-    'nuvio-webrip' = 'WEBRIP'
-    'nuvio-hdtv' = 'HDTV'
-    'nuvio-hdcam' = 'HDCAM'
-    'nuvio-dvdrip' = 'DVDRIP'
-    'nuvio-dv' = 'DOLBY VISION'
-    'nuvio-hdr10plus' = 'HDR10+'
-    'nuvio-hdr10' = 'HDR10'
-    'nuvio-hlg' = 'HLG'
-    'nuvio-sdr' = 'SDR'
-    'nuvio-atmos' = 'DOLBY ATMOS'
-    'nuvio-dtsx' = 'DTS:X'
-    'nuvio-truehd' = 'TRUEHD'
-    'nuvio-dtshdma' = 'DTS-HD MA'
-    'nuvio-ddplus' = 'DD+'
-    'nuvio-dd' = 'DOLBY DIGITAL'
-    'nuvio-aac' = 'AAC'
-    'nuvio-dts' = 'DTS'
-    'nuvio-flac' = 'FLAC'
-    'nuvio-ch_7_1' = '7.1 CH'
-    'nuvio-ch_6_1' = '6.1 CH'
-    'nuvio-ch_5_1' = '5.1 CH'
-    'nuvio-ch_2_0' = '2.0 CH'
-    'nuvio-hevc' = 'HEVC'
-    'nuvio-avc' = 'AVC'
-    'nuvio-av1' = 'AV1'
-    'nuvio-vp9' = 'VP9'
-    'nuvio-imax' = 'IMAX'
-    'nuvio-extended' = 'EXTENDED'
-    'nuvio-dc' = 'DIRECTOR''S CUT'
-    'nuvio-seadex' = 'SEADEX'
-    'nuvio-proper' = 'PROPER'
-    'nuvio-repack' = 'REPACK'
+$badgeStyles = @{
+    'nuvio-hdtv' = @{ Label = 'HDTV'; Accent = '#FF5A12'; Base = '#251208'; MinWidth = 330; FontSize = 130 }
+    'nuvio-dts' = @{ Label = 'DTS'; Accent = '#00DCA0'; Base = '#051311'; MinWidth = 330; FontSize = 130 }
+    'nuvio-flac' = @{ Label = 'FLAC'; Accent = '#00DCA0'; Base = '#051311'; MinWidth = 330; FontSize = 130 }
+    'nuvio-ch_2_0' = @{ Label = '2.0'; Subtitle = 'CH'; Accent = '#00C8F0'; Base = '#061D27'; MinWidth = 330; FontSize = 90 }
+    'nuvio-hevc' = @{ Label = 'HEVC'; Subtitle = 'H.265'; Accent = '#FF3355'; Base = '#241018'; MinWidth = 330; FontSize = 110 }
+    'nuvio-avc' = @{ Label = 'AVC'; Subtitle = 'H.264'; Accent = '#FF6644'; Base = '#28150F'; MinWidth = 330; FontSize = 110 }
+    'nuvio-av1' = @{ Label = 'AV1'; Accent = '#FF9922'; Base = '#251B0C'; MinWidth = 330; FontSize = 110 }
+    'nuvio-vp9' = @{ Label = 'VP9'; Accent = '#FFBB11'; Base = '#251F0B'; MinWidth = 330; FontSize = 110 }
 }
 
 function Get-Color($hex, $alpha = 255) {
@@ -78,14 +35,22 @@ function New-RoundedPath($x, $y, $width, $height, $radius) {
 
 function New-Badge($item, $outputPath) {
     $height = 270
-    $fontSize = 180
-    $textScale = 0.6
-    $label = $labels[$item.id]
+    $style = $badgeStyles[$item.id]
+    $fontSize = $style.FontSize
+    $subtitleFontSize = 50
+    $label = $style.Label
+    $subtitle = $style.Subtitle
     $measureBitmap = [System.Drawing.Bitmap]::new(1, 1)
     $measureGraphics = [System.Drawing.Graphics]::FromImage($measureBitmap)
     $measureFont = [System.Drawing.Font]::new('Segoe UI', $fontSize, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
     $labelWidth = $measureGraphics.MeasureString($label, $measureFont).Width
-    $width = [Math]::Max(250, [int][Math]::Ceiling($labelWidth * $textScale + 90))
+    $subtitleWidth = 0
+    if ($subtitle) {
+        $measureSubtitleFont = [System.Drawing.Font]::new('Segoe UI', $subtitleFontSize, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+        $subtitleWidth = $measureGraphics.MeasureString($subtitle, $measureSubtitleFont).Width
+        $measureSubtitleFont.Dispose()
+    }
+    $width = [Math]::Max($style.MinWidth, [int][Math]::Ceiling([Math]::Max($labelWidth, $subtitleWidth) + 190))
     $measureFont.Dispose()
     $measureGraphics.Dispose()
     $measureBitmap.Dispose()
@@ -97,34 +62,64 @@ function New-Badge($item, $outputPath) {
     $graphics.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::AntiAliasGridFit
     $graphics.Clear([System.Drawing.Color]::Transparent)
 
-    $accentHex = $categoryColors[$item.groupId]
+    $accentHex = $style.Accent
     $accent = Get-Color $accentHex
-    $path = New-RoundedPath 2 2 ($width - 4) ($height - 4) 20
-    $base = [System.Drawing.Color]::FromArgb(255, 17, 24, 37)
-    $tint = [System.Drawing.Color]::FromArgb(
+    $path = New-RoundedPath 2 2 ($width - 4) ($height - 4) 30
+
+    $base = Get-Color $style.Base
+    $edge = [System.Drawing.Color]::FromArgb(
         255,
-        [int]($base.R * 0.82 + $accent.R * 0.18),
-        [int]($base.G * 0.82 + $accent.G * 0.18),
-        [int]($base.B * 0.82 + $accent.B * 0.18)
+        [int]($base.R * 0.60 + $accent.R * 0.40),
+        [int]($base.G * 0.60 + $accent.G * 0.40),
+        [int]($base.B * 0.60 + $accent.B * 0.40)
     )
-    $bounds = [System.Drawing.RectangleF]::new(2, 2, $width - 4, $height - 4)
-    $fill = [System.Drawing.Drawing2D.LinearGradientBrush]::new($bounds, $base, $tint, 0)
+    $fill = [System.Drawing.Drawing2D.PathGradientBrush]::new($path)
+    $fill.CenterColor = $base
+    $fill.SurroundColors = [System.Drawing.Color[]]@($edge)
+    $fill.CenterPoint = [System.Drawing.PointF]::new($width / 2, $height / 2)
+    $fill.FocusScales = [System.Drawing.PointF]::new(0.9, 0.9)
     $graphics.FillPath($fill, $path)
-    $border = [System.Drawing.Pen]::new((Get-Color $accentHex 210), 2)
+
+    $border = [System.Drawing.Pen]::new((Get-Color $accentHex 225), 2)
     $graphics.DrawPath($border, $path)
+    $topLine = [System.Drawing.Pen]::new((Get-Color $accentHex 95), 3)
+    $graphics.DrawLine($topLine, 56, 8, $width - 56, 8)
+    $topLine.Dispose()
+
+    $barPath = New-RoundedPath 39 42 25 187 6
+    $barFill = [System.Drawing.Drawing2D.LinearGradientBrush]::new([System.Drawing.RectangleF]::new(39, 42, 25, 187), (Get-Color $accentHex), (Get-Color $accentHex 160), 90)
+    $graphics.FillPath($barFill, $barPath)
+    $barTicks = [System.Drawing.Pen]::new((Get-Color $accentHex 125), 1)
+    for ($tickY = 47; $tickY -lt 226; $tickY += 6) {
+        $graphics.DrawLine($barTicks, 40, $tickY, 62, $tickY)
+    }
 
     $labelFont = [System.Drawing.Font]::new('Segoe UI', $fontSize, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
     $labelBrush = [System.Drawing.SolidBrush]::new([System.Drawing.Color]::FromArgb(255, 245, 248, 252))
     $format = [System.Drawing.StringFormat]::new()
-    $format.Alignment = [System.Drawing.StringAlignment]::Near
+    $format.Alignment = [System.Drawing.StringAlignment]::Center
     $format.LineAlignment = [System.Drawing.StringAlignment]::Center
-    $graphics.ScaleTransform($textScale, 1)
-    $graphics.DrawString($label, $labelFont, $labelBrush, [System.Drawing.RectangleF]::new(70, 20, ($width - 80) / $textScale, $height - 40), $format)
+    $textBounds = [System.Drawing.RectangleF]::new(90, 38, $width - 110, 194)
+    if ($subtitle) {
+        $textBounds = [System.Drawing.RectangleF]::new(90, 35, $width - 110, 125)
+    }
+    $graphics.DrawString($label, $labelFont, $labelBrush, $textBounds, $format)
+    if ($subtitle) {
+        $subtitleFont = [System.Drawing.Font]::new('Segoe UI', $subtitleFontSize, [System.Drawing.FontStyle]::Regular, [System.Drawing.GraphicsUnit]::Pixel)
+        $subtitleBrush = [System.Drawing.SolidBrush]::new((Get-Color $accentHex))
+        $subtitleBounds = [System.Drawing.RectangleF]::new(90, 144, $width - 110, 72)
+        $graphics.DrawString($subtitle, $subtitleFont, $subtitleBrush, $subtitleBounds, $format)
+        $subtitleBrush.Dispose()
+        $subtitleFont.Dispose()
+    }
     $bitmap.Save($outputPath, [System.Drawing.Imaging.ImageFormat]::Png)
 
     $format.Dispose()
     $labelBrush.Dispose()
     $labelFont.Dispose()
+    $barTicks.Dispose()
+    $barFill.Dispose()
+    $barPath.Dispose()
     $border.Dispose()
     $fill.Dispose()
     $path.Dispose()
@@ -134,14 +129,23 @@ function New-Badge($item, $outputPath) {
 
 $badgePaths = @{}
 foreach ($item in $config.filters) {
-    if (-not $labels.ContainsKey($item.id)) {
-        throw "Missing badge label for $($item.id)"
-    }
     $relativePath = $item.imageURL -replace '^https://raw\.githubusercontent\.com/IaemTary/nuvio-badges/main/', ''
     $outputPath = Join-Path $root ($relativePath -replace '/', '\')
-    New-Item -ItemType Directory -Force -Path (Split-Path -Parent $outputPath) | Out-Null
-    New-Badge $item $outputPath
+    if ($badgeStyles.ContainsKey($item.id)) {
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $outputPath) | Out-Null
+        New-Badge $item $outputPath
+    }
     $badgePaths[$item.id] = $outputPath
+}
+
+$categoryColors = @{
+    gr = '#00C8FF'
+    gq = '#FF9500'
+    ghdr = '#CC44FF'
+    gau = '#00E5A0'
+    gch = '#00DDFF'
+    gco = '#FF4466'
+    ged = '#AABBCC'
 }
 
 $sectionData = foreach ($group in $config.groups) {

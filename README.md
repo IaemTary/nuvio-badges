@@ -1,7 +1,7 @@
 # Nuvio Badge Pack
 > A cohesive set of media metadata badges for Nuvio
 
-![Preview of all 41 redesigned Nuvio badges](preview.png)
+![Preview of all 41 original-style Nuvio badges](preview.png)
 
 ## Categories (41 badges)
 | Category | Badges |
